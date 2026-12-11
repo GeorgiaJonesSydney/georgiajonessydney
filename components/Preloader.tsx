@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { studio } from "@/lib/studio";
 
 export type PreloaderPhase = "loading" | "leaving" | "done";
 
@@ -13,14 +14,9 @@ export function Preloader({
 
   return (
     <div className="preloader" data-phase={phase} aria-hidden="true">
-      <img
-        className="preloader-logo"
-        src="/images/brand/georgia.svg"
-        alt=""
-        width={1885}
-        height={500}
-        style={{ "--progress": progress.toFixed(3) } as CSSProperties}
-      />
+      <span className="preloader-name" style={{ "--progress": progress.toFixed(3) } as CSSProperties}>
+        {studio.name}
+      </span>
     </div>
   );
 }

@@ -6,10 +6,10 @@ import { Preloader, type PreloaderPhase } from "@/components/Preloader";
 import { useMountEffect } from "@/hooks/useMountEffect";
 import { preloaderSeenKey } from "@/lib/preloader";
 import { studio } from "@/lib/studio";
-import { creditFor, flash, pad, src, srcSet } from "@/lib/work";
+import { flash, pad, src, srcSet } from "@/lib/work";
 
-const cutEveryMs = 340;
-const holdFirstFrameForMs = 1100;
+const cutEveryMs = 170;
+const holdFirstFrameForMs = 500;
 const framesBeforeReveal = 8;
 const preloaderTimeoutMs = 6000;
 const writeFinishMs = 550;
@@ -163,9 +163,6 @@ export function Hero() {
       </Link>
 
       <div className="hero-foot">
-        <p className="hero-caption">
-          {number}. {creditFor(flash[index].id)}
-        </p>
         <button type="button" className="hero-pause" onClick={togglePause} aria-pressed={paused}>
           {paused ? "Play" : "Pause"}
         </button>

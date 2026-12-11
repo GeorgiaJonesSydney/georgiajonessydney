@@ -14,8 +14,8 @@ export function SiteHeader() {
 
   return (
     <header className="site-header">
-      <Link href="/" className="site-name" aria-label={`${studio.name}, home`}>
-        <img src="/images/brand/georgia.svg" alt="" width={1885} height={500} />
+      <Link href="/" className="site-name">
+        {studio.name}
       </Link>
       <nav aria-label="Main" className="site-nav">
         {links.map((link) => (
