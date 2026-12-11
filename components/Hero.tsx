@@ -13,7 +13,7 @@ const holdFirstFrameForMs = 1100;
 const framesBeforeReveal = 8;
 const preloaderTimeoutMs = 6000;
 const writeFinishMs = 550;
-const flyMs = 900;
+const fadeMs = 600;
 
 export function Hero() {
   const [index, setIndex] = useState(0);
@@ -26,7 +26,6 @@ export function Hero() {
   const [progress, setProgress] = useState(0);
   const [phase, setPhase] = useState<PreloaderPhase>("loading");
   const phaseRef = useRef<PreloaderPhase>("loading");
-  const logoRef = useRef<HTMLImageElement>(null);
   const timers = useRef<number[]>([]);
 
   function later(callback: () => void, delay: number) {
@@ -64,19 +63,12 @@ export function Hero() {
       sessionStorage.setItem(preloaderSeenKey, "1");
     } catch {}
     later(() => {
-      const logo = logoRef.current;
-      const target = document.querySelector(".site-name img");
-      if (logo && target) {
-        const from = logo.getBoundingClientRect();
-        const to = target.getBoundingClientRect();
-        logo.style.transform = `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width})`;
-      }
       setPhase("leaving");
       later(() => {
         phaseRef.current = "done";
         setPhase("done");
         startFlash(holdFirstFrameForMs / 2);
-      }, flyMs);
+      }, fadeMs);
     }, writeFinishMs);
   }
 
@@ -179,7 +171,7 @@ export function Hero() {
         </button>
       </div>
 
-      <Preloader progress={progress} phase={phase} logoRef={logoRef} />
+      <Preloader progress={progress} phase={phase} />
     </section>
   );
 }
