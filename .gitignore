@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.impeccable/
+*.md
+client-captions-sheet.jpg
+
+/contentsfor website/
+
+.wrangler/
