@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { Hanken_Grotesk } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
-import { fontChoiceScript } from "@/lib/fontOptions";
-import { fontVariables } from "@/lib/fonts";
 import { preloaderSeenScript } from "@/lib/preloader";
 import "./globals.css";
+
+const grotesk = Hanken_Grotesk({ variable: "--font", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: {
@@ -24,9 +25,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={fontVariables} suppressHydrationWarning>
+    <html lang="en" className={grotesk.variable} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: fontChoiceScript + preloaderSeenScript }} />
+        <script dangerouslySetInnerHTML={{ __html: preloaderSeenScript }} />
         <noscript>
           <style>{".preloader{display:none}"}</style>
         </noscript>

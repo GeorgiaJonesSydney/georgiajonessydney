@@ -19,27 +19,6 @@
   color-scheme: light;
 }
 
-[data-font="franklin"] {
-  --font: var(--font-franklin);
-}
-
-[data-font="helvetica"] {
-  --font: var(--font-helvetica);
-}
-
-html,
-[data-font="akzidenz"] {
-  --font: var(--font-akzidenz);
-}
-
-[data-font="futura"] {
-  --font: var(--font-futura);
-}
-
-[data-font="gill"] {
-  --font: var(--font-gill);
-}
-
 html {
   background: var(--paper);
   color: var(--ink);
@@ -171,7 +150,6 @@ button:focus-visible {
 
 .site-name {
   flex: none;
-  font-weight: 700;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -382,7 +360,6 @@ html[data-preloaded] .preloader {
 }
 
 .preloader-name {
-  font-weight: 700;
   text-transform: uppercase;
   white-space: nowrap;
   animation: reveal-name 1800ms cubic-bezier(0.45, 0, 0.25, 1) 300ms backwards;
@@ -396,34 +373,6 @@ html[data-preloaded] .preloader {
   to {
     clip-path: inset(-10% 0 -10% 0);
   }
-}
-
-.font-options {
-  display: grid;
-  gap: clamp(48px, 9vh, 96px);
-  padding: clamp(32px, 7vh, 80px) var(--edge-right) clamp(64px, 12vh, 140px) var(--edge-left);
-}
-
-.font-options li {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--margin);
-  align-items: start;
-  font-family: var(--font), Arial, sans-serif;
-}
-
-.font-name {
-  font-size: clamp(22px, 2.2vw, 40px);
-  font-weight: 700;
-  line-height: 1.1;
-  text-transform: uppercase;
-}
-
-.font-sample {
-  display: grid;
-  gap: 0.6em;
-  max-width: 34em;
-  justify-items: start;
 }
 
 @media (max-width: 700px) {
@@ -441,8 +390,7 @@ html[data-preloaded] .preloader {
     bottom: 72px;
   }
 
-  .details-list > div,
-  .font-options li {
+  .details-list > div {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 0.5em;
   }
