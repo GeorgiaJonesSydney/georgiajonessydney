@@ -11,9 +11,9 @@ import { flash, pad, src, srcSet } from "@/lib/work";
 const cutEveryMs = 170;
 const holdFirstFrameForMs = 500;
 const framesBeforeReveal = 8;
-const preloaderTimeoutMs = 6000;
-const writeFinishMs = 550;
-const fadeMs = 600;
+const nameOnScreenMs = 3200;
+const preloaderTimeoutMs = 8000;
+const fadeMs = 1000;
 
 export function Hero() {
   const [index, setIndex] = useState(0);
@@ -23,9 +23,9 @@ export function Hero() {
   const pausedRef = useRef(false);
   const heldRef = useRef(false);
   const indexRef = useRef(0);
-  const [progress, setProgress] = useState(0);
   const [phase, setPhase] = useState<PreloaderPhase>("loading");
   const phaseRef = useRef<PreloaderPhase>("loading");
+  const nameShownRef = useRef(false);
   const timers = useRef<number[]>([]);
 
   function later(callback: () => void, delay: number) {
@@ -49,27 +49,27 @@ export function Hero() {
 
   function markLoaded(i: number) {
     loaded.current.add(i);
-    if (phaseRef.current !== "loading") return;
-    const ready = flash.slice(0, framesBeforeReveal).filter((_, k) => loaded.current.has(k)).length;
-    setProgress(ready / framesBeforeReveal);
-    if (ready >= framesBeforeReveal) reveal();
+    revealWhenReady();
+  }
+
+  function revealWhenReady() {
+    const photosReady = flash.slice(0, framesBeforeReveal).every((_, i) => loaded.current.has(i));
+    if (nameShownRef.current && photosReady) reveal();
   }
 
   function reveal() {
     if (phaseRef.current !== "loading") return;
     phaseRef.current = "leaving";
-    setProgress(1);
+    setPhase("leaving");
+    document.documentElement.dataset.preloaderPlayed = "";
     try {
       sessionStorage.setItem(preloaderSeenKey, "1");
     } catch {}
     later(() => {
-      setPhase("leaving");
-      later(() => {
-        phaseRef.current = "done";
-        setPhase("done");
-        startFlash(holdFirstFrameForMs / 2);
-      }, fadeMs);
-    }, writeFinishMs);
+      phaseRef.current = "done";
+      setPhase("done");
+      startFlash(holdFirstFrameForMs);
+    }, fadeMs);
   }
 
   function overPhoto(event: MouseEvent<HTMLAnchorElement> | PointerEvent<HTMLAnchorElement>) {
@@ -106,11 +106,16 @@ export function Hero() {
       setPaused(true);
     }
 
-    if ("preloaded" in document.documentElement.dataset) {
+    const { preloaded, preloaderPlayed } = document.documentElement.dataset;
+    if (preloaded !== undefined || preloaderPlayed !== undefined) {
       phaseRef.current = "done";
       setPhase("done");
       startFlash(holdFirstFrameForMs);
     } else {
+      later(() => {
+        nameShownRef.current = true;
+        revealWhenReady();
+      }, nameOnScreenMs);
       later(reveal, preloaderTimeoutMs);
     }
 
@@ -168,7 +173,7 @@ export function Hero() {
         </button>
       </div>
 
-      <Preloader progress={progress} phase={phase} />
+      <Preloader phase={phase} />
     </section>
   );
 }

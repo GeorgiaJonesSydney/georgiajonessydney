@@ -1,19 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Libre_Franklin, Source_Serif_4 } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
+import { fontChoiceScript } from "@/lib/fontOptions";
+import { fontVariables } from "@/lib/fonts";
 import { preloaderSeenScript } from "@/lib/preloader";
 import "./globals.css";
-
-const serif = Source_Serif_4({
-  variable: "--font-serif",
-  subsets: ["latin"],
-});
-
-const grotesk = Libre_Franklin({
-  variable: "--font-grotesk",
-  subsets: ["latin"],
-  weight: "700",
-});
 
 export const metadata: Metadata = {
   title: {
@@ -34,9 +24,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${serif.variable} ${grotesk.variable}`} suppressHydrationWarning>
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: preloaderSeenScript }} />
+        <script dangerouslySetInnerHTML={{ __html: fontChoiceScript + preloaderSeenScript }} />
         <noscript>
           <style>{".preloader{display:none}"}</style>
         </noscript>

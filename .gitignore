@@ -43,6 +43,7 @@ next-env.d.ts
 .impeccable/
 *.md
 client-captions-sheet.jpg
+font-options.png
 
 /contentsfor website/
 
