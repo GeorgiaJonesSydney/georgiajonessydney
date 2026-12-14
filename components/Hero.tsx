@@ -2,18 +2,15 @@
 
 import Link from "next/link";
 import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
-import { Preloader, type PreloaderPhase } from "@/components/Preloader";
+import { Opening, type OpeningPhase } from "@/components/Opening";
 import { useMountEffect } from "@/hooks/useMountEffect";
-import { preloaderSeenKey } from "@/lib/preloader";
+import { markEntered, shouldShowOpening, todaysPhotoIndex } from "@/lib/opening";
 import { studio } from "@/lib/studio";
 import { homepage, pad } from "@/lib/work";
 
 const cutEveryMs = 170;
 const holdFirstFrameForMs = 500;
-const framesBeforeReveal = 8;
-const nameOnScreenMs = 3200;
-const preloaderTimeoutMs = 8000;
-const fadeMs = 1000;
+const fadeMs = 700;
 
 export function Hero() {
   const [index, setIndex] = useState(0);
@@ -23,9 +20,7 @@ export function Hero() {
   const pausedRef = useRef(false);
   const heldRef = useRef(false);
   const indexRef = useRef(0);
-  const [phase, setPhase] = useState<PreloaderPhase>("loading");
-  const phaseRef = useRef<PreloaderPhase>("loading");
-  const nameShownRef = useRef(false);
+  const [phase, setPhase] = useState<OpeningPhase>(() => (shouldShowOpening() ? "open" : "done"));
   const timers = useRef<number[]>([]);
 
   function later(callback: () => void, delay: number) {
@@ -47,29 +42,14 @@ export function Hero() {
     }, delay);
   }
 
-  function markLoaded(i: number) {
-    loaded.current.add(i);
-    revealWhenReady();
-  }
-
-  function revealWhenReady() {
-    const photosReady = homepage.slice(0, framesBeforeReveal).every((_, i) => loaded.current.has(i));
-    if (nameShownRef.current && photosReady) reveal();
-  }
-
-  function reveal() {
-    if (phaseRef.current !== "loading") return;
-    phaseRef.current = "leaving";
+  function enter() {
+    if (phase !== "open") return;
+    markEntered();
+    indexRef.current = todaysPhotoIndex();
+    setIndex(indexRef.current);
     setPhase("leaving");
-    document.documentElement.dataset.preloaderPlayed = "";
-    try {
-      sessionStorage.setItem(preloaderSeenKey, "1");
-    } catch {}
-    later(() => {
-      phaseRef.current = "done";
-      setPhase("done");
-      startFlash(holdFirstFrameForMs);
-    }, fadeMs);
+    later(() => setPhase("done"), fadeMs);
+    startFlash(fadeMs + holdFirstFrameForMs);
   }
 
   function overPhoto(event: MouseEvent<HTMLAnchorElement> | PointerEvent<HTMLAnchorElement>) {
@@ -106,21 +86,10 @@ export function Hero() {
       setPaused(true);
     }
 
-    const { preloaded, preloaderPlayed } = document.documentElement.dataset;
-    if (preloaded !== undefined || preloaderPlayed !== undefined) {
-      phaseRef.current = "done";
-      setPhase("done");
-      startFlash(holdFirstFrameForMs);
-    } else {
-      later(() => {
-        nameShownRef.current = true;
-        revealWhenReady();
-      }, nameOnScreenMs);
-      later(reveal, preloaderTimeoutMs);
-    }
+    if (phase === "done") startFlash(holdFirstFrameForMs);
 
     stageRef.current?.querySelectorAll("img").forEach((img, i) => {
-      if (img.complete && img.naturalWidth > 0) markLoaded(i);
+      if (img.complete && img.naturalWidth > 0) loaded.current.add(i);
     });
 
     const pending = timers.current;
@@ -160,7 +129,7 @@ export function Hero() {
             decoding="async"
             fetchPriority={i === 0 ? "high" : "low"}
             data-on={i === index}
-            onLoad={() => markLoaded(i)}
+            onLoad={() => loaded.current.add(i)}
           />
         ))}
       </Link>
@@ -171,7 +140,7 @@ export function Hero() {
         </button>
       </div>
 
-      <Preloader phase={phase} />
+      <Opening phase={phase} onEnter={enter} />
     </section>
   );
 }

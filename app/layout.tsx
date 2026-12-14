@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Hanken_Grotesk } from "next/font/google";
+import { Tinos } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
-import { preloaderSeenScript } from "@/lib/preloader";
 import { studio } from "@/lib/studio";
 import "./globals.css";
 
-const grotesk = Hanken_Grotesk({ variable: "--font", subsets: ["latin"] });
+const times = Tinos({ variable: "--font", subsets: ["latin"], weight: "700" });
 
 export const metadata: Metadata = {
   title: {
@@ -25,11 +24,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={grotesk.variable} suppressHydrationWarning>
+    <html lang="en" className={times.variable}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: preloaderSeenScript }} />
         <noscript>
-          <style>{".preloader{display:none}"}</style>
+          <style>{".opening{display:none}"}</style>
         </noscript>
       </head>
       <body>
