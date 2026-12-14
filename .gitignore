@@ -47,3 +47,6 @@ client-captions-sheet.jpg
 /contentsfor website/
 
 .wrangler/
+
+/lib/content.json
+/public/images/cms/

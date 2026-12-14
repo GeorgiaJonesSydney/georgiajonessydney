@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { StudioDetails } from "@/components/StudioDetails";
+import { studio } from "@/lib/studio";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "About and contact for Georgia Jones, photographer in Paris and London, and see her advertising and editorial clients.",
+  description: `${studio.intro} Advertising and editorial clients, and contact.`,
 };
 
 export default function AboutPage() {

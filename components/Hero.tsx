@@ -6,7 +6,7 @@ import { Preloader, type PreloaderPhase } from "@/components/Preloader";
 import { useMountEffect } from "@/hooks/useMountEffect";
 import { preloaderSeenKey } from "@/lib/preloader";
 import { studio } from "@/lib/studio";
-import { flash, pad, src, srcSet } from "@/lib/work";
+import { homepage, pad } from "@/lib/work";
 
 const cutEveryMs = 170;
 const holdFirstFrameForMs = 500;
@@ -53,7 +53,7 @@ export function Hero() {
   }
 
   function revealWhenReady() {
-    const photosReady = flash.slice(0, framesBeforeReveal).every((_, i) => loaded.current.has(i));
+    const photosReady = homepage.slice(0, framesBeforeReveal).every((_, i) => loaded.current.has(i));
     if (nameShownRef.current && photosReady) reveal();
   }
 
@@ -74,7 +74,7 @@ export function Hero() {
 
   function overPhoto(event: MouseEvent<HTMLAnchorElement> | PointerEvent<HTMLAnchorElement>) {
     const box = event.currentTarget.getBoundingClientRect();
-    const frame = flash[indexRef.current];
+    const frame = homepage[indexRef.current];
     const ratio = frame.width / frame.height;
     const width = Math.min(box.width, box.height * ratio);
     const height = width / ratio;
@@ -127,13 +127,11 @@ export function Hero() {
     return () => pending.forEach((id) => window.clearTimeout(id));
   });
 
-  const number = pad(index + 1);
+  const number = pad(homepage[index].number);
 
   return (
     <section className="hero" aria-label="Selected photographs">
-      <h1 className="visually-hidden">
-        {studio.name}, {studio.role.toLowerCase()}, {studio.based}
-      </h1>
+      <h1 className="visually-hidden">{studio.intro}</h1>
 
       <Link
         ref={stageRef}
@@ -150,11 +148,11 @@ export function Hero() {
           if (!overPhoto(event)) event.preventDefault();
         }}
       >
-        {flash.map((frame, i) => (
+        {homepage.map((frame, i) => (
           <img
             key={frame.id}
-            src={src(frame.id)}
-            srcSet={srcSet(frame.id)}
+            src={frame.large}
+            srcSet={frame.srcSet}
             sizes="(orientation: landscape) 50vh, 80vw"
             width={frame.width}
             height={frame.height}
@@ -179,8 +177,8 @@ export function Hero() {
 }
 
 function nextLoaded(current: number, loaded: Set<number>) {
-  for (let offset = 1; offset <= flash.length; offset++) {
-    const candidate = (current + offset) % flash.length;
+  for (let offset = 1; offset <= homepage.length; offset++) {
+    const candidate = (current + offset) % homepage.length;
     if (loaded.has(candidate)) return candidate;
   }
   return current;

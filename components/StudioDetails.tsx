@@ -4,19 +4,21 @@ import { studio } from "@/lib/studio";
 export function StudioDetails() {
   return (
     <section className="details">
-      <h1 className="details-lead">
-        {studio.name} is a {studio.based} based photographer.
-      </h1>
+      <h1 className="details-lead">{studio.intro}</h1>
 
       <dl className="details-list">
-        <div>
-          <dt>Advertising</dt>
-          <dd>{studio.clients.advertising.join(", ")}</dd>
-        </div>
-        <div>
-          <dt>Editorial</dt>
-          <dd>{studio.clients.editorial.join(", ")}</dd>
-        </div>
+        {studio.advertising.length > 0 ? (
+          <div>
+            <dt>Advertising</dt>
+            <dd>{studio.advertising.join(", ")}</dd>
+          </div>
+        ) : null}
+        {studio.editorial.length > 0 ? (
+          <div>
+            <dt>Editorial</dt>
+            <dd>{studio.editorial.join(", ")}</dd>
+          </div>
+        ) : null}
         <div>
           <dt>Contact</dt>
           <dd className="details-contact">
@@ -24,14 +26,16 @@ export function StudioDetails() {
             <CopyEmail email={studio.email} />
           </dd>
         </div>
-        <div>
-          <dt>Instagram</dt>
-          <dd>
-            <a href={studio.instagram.url} target="_blank" rel="noopener noreferrer">
-              {studio.instagram.handle}
-            </a>
-          </dd>
-        </div>
+        {studio.instagram ? (
+          <div>
+            <dt>Instagram</dt>
+            <dd>
+              <a href={`https://www.instagram.com/${studio.instagram}/`} target="_blank" rel="noopener noreferrer">
+                @{studio.instagram}
+              </a>
+            </dd>
+          </div>
+        ) : null}
       </dl>
     </section>
   );

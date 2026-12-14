@@ -2,11 +2,11 @@
 
 import { useRef, useState, type CSSProperties } from "react";
 import { useMountEffect } from "@/hooks/useMountEffect";
-import { creditFor, frames, pad, src, srcSet } from "@/lib/work";
+import { gallery, pad } from "@/lib/work";
 
 const scales = [1.45, 1, 0.75, 1, 1.45, 0.75, 1, 0.75];
 const swipeDistance = 40;
-const total = frames.length;
+const total = gallery.length;
 
 function wrap(index: number) {
   return (index + total) % total;
@@ -55,14 +55,14 @@ export function Gallery() {
     };
   });
 
-  const viewing = open === null ? null : frames[open];
+  const viewing = open === null ? null : gallery[open];
 
   return (
     <main className="gallery">
       <h1 className="visually-hidden">Gallery</h1>
 
       <ol className="sheet">
-        {frames.map((frame, i) => (
+        {gallery.map((frame, i) => (
           <li
             key={frame.id}
             className="sheet-item"
@@ -75,7 +75,7 @@ export function Gallery() {
           >
             <button type="button" onClick={() => show(i)}>
               <img
-                src={`/images/work/${frame.id}-sm.webp`}
+                src={frame.small}
                 width={frame.width}
                 height={frame.height}
                 alt={frame.alt}
@@ -83,7 +83,7 @@ export function Gallery() {
                 decoding="async"
               />
               <span className="sheet-caption">
-                {pad(i + 1)}. {creditFor(frame.id)}
+                {pad(i + 1)}. {frame.credit}
               </span>
             </button>
           </li>
@@ -94,7 +94,7 @@ export function Gallery() {
         <div className="viewer" role="dialog" aria-modal="true" aria-label={`Photograph ${pad(open + 1)}`}>
           <div className="viewer-bar">
             <p>
-              {pad(open + 1)}. {creditFor(viewing.id)}
+              {pad(open + 1)}. {viewing.credit}
             </p>
             <span className="viewer-controls">
               <button type="button" onClick={() => step(-1)}>
@@ -122,8 +122,8 @@ export function Gallery() {
           >
             <img
               key={viewing.id}
-              src={src(viewing.id)}
-              srcSet={srcSet(viewing.id)}
+              src={viewing.large}
+              srcSet={viewing.srcSet}
               sizes="(orientation: landscape) 70vh, 96vw"
               width={viewing.width}
               height={viewing.height}
