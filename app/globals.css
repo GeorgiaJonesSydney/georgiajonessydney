@@ -160,7 +160,14 @@ button:focus-visible {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 0.25em clamp(16px, 2vw, 36px);
+  gap: 0 clamp(16px, 2vw, 36px);
+  margin-top: calc((1.3em - 24px) / 2);
+}
+
+.site-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
 }
 
 .hero {

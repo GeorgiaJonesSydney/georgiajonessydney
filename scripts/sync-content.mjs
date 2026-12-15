@@ -14,8 +14,10 @@ const attempts = 3;
 const homepageFallbackCount = 28;
 
 const query = `{
-  "about": *[_id == "about"][0]{ name, intro, email, instagramHandle, description },
+  "about": *[_id == "about"][0]{ name, intro, email, instagramHandle, description, _updatedAt },
   "clients": *[_type == "client" && defined(name)] | order(orderRank) { name, kind },
+  "galleryUpdated": *[_id == "gallery"][0]._updatedAt,
+  "diaryUpdated": *[_type == "diaryPost"] | order(_updatedAt desc)[0]._updatedAt,
   "diary": *[_type == "diaryPost" && defined(date)] | order(date desc, _createdAt desc) {
     "id": _id,
     date,
@@ -58,9 +60,19 @@ async function fetchContent() {
 
 const downloads = new Map();
 
-function imageAt(asset, width) {
-  const hash = asset._id.split("-")[1];
-  const file = `${hash}-${width}.webp`;
+function toSlug(text) {
+  return text
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .slice(0, 60)
+    .replace(/^-+|-+$/g, "");
+}
+
+function imageAt(asset, width, label) {
+  const hash = asset._id.split("-")[1].slice(0, 10);
+  const file = `${toSlug(label)}-${hash}-${width}.webp`;
   downloads.set(file, `${asset.url}?w=${width}&fm=webp&q=82&fit=max`);
   return `/images/cms/${file}`;
 }
@@ -68,14 +80,15 @@ function imageAt(asset, width) {
 function toImage({ id, alt, asset }, name) {
   const small = Math.min(asset.width, smallWidth);
   const large = Math.min(asset.width, largeWidth);
+  const label = `${name} ${alt || "photograph"}`;
   return {
     id,
     width: asset.width,
     height: asset.height,
     alt: alt || `Photograph by ${name}`,
-    small: imageAt(asset, small),
-    large: imageAt(asset, large),
-    srcSet: [...new Set([small, large])].map((width) => `${imageAt(asset, width)} ${width}w`).join(", "),
+    small: imageAt(asset, small, label),
+    large: imageAt(asset, large, label),
+    srcSet: [...new Set([small, large])].map((width) => `${imageAt(asset, width, label)} ${width}w`).join(", "),
   };
 }
 
@@ -121,7 +134,7 @@ async function removeUnusedImages() {
   }
 }
 
-const { about, clients, diary, photos } = await fetchContent();
+const { about, clients, diary, diaryUpdated, galleryUpdated, photos } = await fetchContent();
 if (!about?.name || !about.intro || !about.email) throw new Error("About & contact is not published in Sanity");
 
 const gallery = (photos ?? [])
@@ -139,13 +152,14 @@ const namesOf = (kind) => clients.filter((client) => client.kind === kind).map((
 const content = {
   studio: {
     name: about.name,
-    intro: about.intro,
-    description: about.description || about.intro,
+    intro: about.intro.trim(),
+    description: (about.description || about.intro).trim(),
     email: about.email,
     instagram: about.instagramHandle ?? "",
     advertising: namesOf("Advertising"),
     editorial: namesOf("Editorial"),
   },
+  updated: { about: about._updatedAt, gallery: galleryUpdated, diary: diaryUpdated ?? galleryUpdated },
   diary: diaryPosts,
   gallery,
   homepage: chosen.length > 0 ? chosen : gallery.slice(0, homepageFallbackCount),

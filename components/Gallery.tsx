@@ -2,6 +2,7 @@
 
 import { useRef, useState, type CSSProperties } from "react";
 import { useMountEffect } from "@/hooks/useMountEffect";
+import { studio } from "@/lib/studio";
 import { gallery, pad } from "@/lib/work";
 
 const scales = [1.45, 1, 0.75, 1, 1.45, 0.75, 1, 0.75];
@@ -59,7 +60,7 @@ export function Gallery() {
 
   return (
     <main className="gallery">
-      <h1 className="visually-hidden">Gallery</h1>
+      <h1 className="visually-hidden">Fashion and portrait photography by {studio.name}</h1>
 
       <ol className="sheet">
         {gallery.map((frame, i) => (

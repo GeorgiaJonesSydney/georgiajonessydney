@@ -1,9 +1,10 @@
 import { diary, readableDate } from "@/lib/diary";
+import { studio } from "@/lib/studio";
 
 export function Diary() {
   return (
     <main className="diary">
-      <h1 className="visually-hidden">Diary</h1>
+      <h1 className="visually-hidden">{studio.name}, diary</h1>
 
       {diary.length === 0 ? <p>Nothing here yet.</p> : null}
 

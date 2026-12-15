@@ -1,4 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { studio } from "@/lib/studio";
+
+export const metadata: Metadata = { title: `Page not found, ${studio.name}` };
 
 export default function NotFound() {
   return (

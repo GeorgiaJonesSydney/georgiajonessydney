@@ -11,3 +11,5 @@ type Studio = {
 };
 
 export const studio: Studio = content.studio;
+
+export const { updated } = content;
