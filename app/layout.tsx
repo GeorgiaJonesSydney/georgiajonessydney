@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Tinos } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
+import { preloaderSeenScript } from "@/lib/preloader";
 import { studio } from "@/lib/studio";
 import "./globals.css";
 
@@ -24,10 +25,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={times.variable}>
+    <html lang="en" className={times.variable} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: preloaderSeenScript }} />
         <noscript>
-          <style>{".opening{display:none}"}</style>
+          <style>{".preloader{display:none}"}</style>
         </noscript>
       </head>
       <body>

@@ -16,6 +16,16 @@ const homepageFallbackCount = 28;
 const query = `{
   "about": *[_id == "about"][0]{ name, intro, email, instagramHandle, description },
   "clients": *[_type == "client" && defined(name)] | order(orderRank) { name, kind },
+  "diary": *[_type == "diaryPost" && defined(date)] | order(date desc, _createdAt desc) {
+    "id": _id,
+    date,
+    text,
+    "photos": photos[defined(asset)]{
+      "id": _key,
+      alt,
+      "asset": asset->{ _id, url, "width": metadata.dimensions.width, "height": metadata.dimensions.height }
+    }
+  },
   "photos": *[_id == "gallery"][0].photos[defined(asset)]{
     "id": _key,
     alt,
@@ -55,20 +65,36 @@ function imageAt(asset, width) {
   return `/images/cms/${file}`;
 }
 
-function toPhoto({ id, alt, onHomepage, client, asset }, index, name) {
+function toImage({ id, alt, asset }, name) {
   const small = Math.min(asset.width, smallWidth);
   const large = Math.min(asset.width, largeWidth);
   return {
     id,
-    number: index + 1,
     width: asset.width,
     height: asset.height,
     alt: alt || `Photograph by ${name}`,
-    credit: client?.name ? [client.name, client.kind].filter(Boolean).join(", ") : "Client",
-    onHomepage: onHomepage === true,
     small: imageAt(asset, small),
     large: imageAt(asset, large),
     srcSet: [...new Set([small, large])].map((width) => `${imageAt(asset, width)} ${width}w`).join(", "),
+  };
+}
+
+function toPhoto(photo, index, name) {
+  const { client, onHomepage } = photo;
+  return {
+    ...toImage(photo, name),
+    number: index + 1,
+    credit: client?.name ? [client.name, client.kind].filter(Boolean).join(", ") : "Client",
+    onHomepage: onHomepage === true,
+  };
+}
+
+function toDiaryPost({ id, date, text, photos }, name) {
+  return {
+    id,
+    date,
+    text: text?.trim() ?? "",
+    photos: (photos ?? []).filter(({ asset }) => asset?.url).map((photo) => toImage(photo, name)),
   };
 }
 
@@ -95,13 +121,17 @@ async function removeUnusedImages() {
   }
 }
 
-const { about, clients, photos } = await fetchContent();
+const { about, clients, diary, photos } = await fetchContent();
 if (!about?.name || !about.intro || !about.email) throw new Error("About & contact is not published in Sanity");
 
 const gallery = (photos ?? [])
   .filter(({ asset }) => asset?.url)
   .map((photo, index) => toPhoto(photo, index, about.name));
 if (gallery.length === 0) throw new Error("The gallery has no published photos in Sanity");
+
+const diaryPosts = diary
+  .map((post) => toDiaryPost(post, about.name))
+  .filter(({ text, photos }) => text || photos.length > 0);
 
 const chosen = gallery.filter(({ onHomepage }) => onHomepage);
 const namesOf = (kind) => clients.filter((client) => client.kind === kind).map(({ name }) => name);
@@ -116,6 +146,7 @@ const content = {
     advertising: namesOf("Advertising"),
     editorial: namesOf("Editorial"),
   },
+  diary: diaryPosts,
   gallery,
   homepage: chosen.length > 0 ? chosen : gallery.slice(0, homepageFallbackCount),
 };
@@ -123,4 +154,6 @@ const content = {
 await downloadAll();
 await writeFile(contentFile, `${JSON.stringify(content, null, 2)}\n`);
 await removeUnusedImages();
-console.log(`Synced ${gallery.length} photos (${content.homepage.length} on the homepage) and ${clients.length} clients`);
+console.log(
+  `Synced ${gallery.length} photos (${content.homepage.length} on the homepage), ${diaryPosts.length} diary posts and ${clients.length} clients`,
+);

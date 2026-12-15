@@ -1,4 +1,5 @@
 import { AddIcon } from "@sanity/icons/Add";
+import { ComposeIcon } from "@sanity/icons/Compose";
 import { ImagesIcon } from "@sanity/icons/Images";
 import { UserIcon } from "@sanity/icons/User";
 import { UsersIcon } from "@sanity/icons/Users";
@@ -40,6 +41,18 @@ export const structure: StructureResolver = (S, context) => {
     .title("Website")
     .items([
       singleton("gallery", "Gallery & homepage", ImagesIcon),
+      S.listItem()
+        .title("Diary")
+        .id("diary")
+        .icon(ComposeIcon)
+        .child(
+          S.documentTypeList("diaryPost")
+            .title("Diary")
+            .defaultOrdering([
+              { field: "date", direction: "desc" },
+              { field: "_createdAt", direction: "desc" },
+            ]),
+        ),
       S.divider(),
       clientList("Advertising"),
       clientList("Editorial"),

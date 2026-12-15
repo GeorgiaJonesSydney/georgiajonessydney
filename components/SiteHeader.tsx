@@ -6,6 +6,7 @@ import { studio } from "@/lib/studio";
 
 const links = [
   { href: "/gallery", label: "Gallery" },
+  { href: "/diary", label: "Diary" },
   { href: "/about", label: "About" },
 ];
 
