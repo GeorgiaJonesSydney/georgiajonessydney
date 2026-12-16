@@ -8,7 +8,7 @@ import { preloaderSeenKey } from "@/lib/preloader";
 import { studio } from "@/lib/studio";
 import { homepage, pad } from "@/lib/work";
 
-const cutEveryMs = 170;
+const cutEveryMs = 260;
 const holdFirstFrameForMs = 500;
 const framesBeforeReveal = 8;
 const nameOnScreenMs = 3200;
