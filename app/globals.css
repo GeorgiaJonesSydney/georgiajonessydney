@@ -335,8 +335,15 @@ button:focus-visible {
   gap: clamp(16px, 2vw, 36px);
 }
 
+.viewer-scroll {
+  --thumb: clamp(84px, 14vh, 150px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .viewer-stage {
   position: relative;
+  height: calc(100% - var(--margin) - var(--edge-bottom));
   margin: var(--margin) var(--edge-right) var(--edge-bottom) var(--edge-left);
   touch-action: pan-y;
 }
@@ -374,6 +381,33 @@ button:focus-visible {
 .diary-text {
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+.viewer-scroll[data-related="true"] .viewer-stage {
+  height: calc(100% - var(--thumb) - var(--margin) * 4 - 1.3em - var(--edge-bottom));
+  margin-bottom: calc(var(--margin) * 2);
+}
+
+.related {
+  display: grid;
+  gap: var(--margin);
+  padding: 0 var(--edge-right) var(--edge-bottom) var(--edge-left);
+}
+
+.related ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--margin);
+}
+
+.related button {
+  display: block;
+}
+
+.related img {
+  display: block;
+  width: auto;
+  height: var(--thumb);
 }
 
 .preloader {
@@ -447,6 +481,10 @@ html[data-preloaded] .preloader {
   .flash {
     top: var(--header);
     bottom: 44px;
+  }
+
+  .viewer-scroll[data-related="true"] .viewer-stage {
+    height: calc(100% - var(--margin) * 4 - 1.3em);
   }
 }
 

@@ -97,6 +97,7 @@ function toPhoto(photo, index, name) {
   return {
     ...toImage(photo, name),
     number: index + 1,
+    client: client?.name ?? "",
     credit: client?.name ? [client.name, client.kind].filter(Boolean).join(", ") : "Client",
     onHomepage: onHomepage === true,
   };

@@ -18,6 +18,12 @@ function indexFromHash(hash: string) {
   return Number.isInteger(number) && number >= 1 && number <= total ? number - 1 : null;
 }
 
+function othersFor(index: number) {
+  const { client } = gallery[index];
+  if (!client) return [];
+  return gallery.flatMap((photo, i) => (i !== index && photo.client === client ? [{ photo, index: i }] : []));
+}
+
 function lockScroll(locked: boolean) {
   document.documentElement.style.overflow = locked ? "hidden" : "";
 }
@@ -26,6 +32,7 @@ export function Gallery() {
   const [open, setOpen] = useState<number | null>(null);
   const openRef = useRef<number | null>(null);
   const pressX = useRef<number | null>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   function show(index: number | null) {
     openRef.current = index;
@@ -57,6 +64,7 @@ export function Gallery() {
   });
 
   const viewing = open === null ? null : gallery[open];
+  const others = open === null ? [] : othersFor(open);
 
   return (
     <main className="gallery">
@@ -104,33 +112,54 @@ export function Gallery() {
               <button type="button" onClick={() => step(1)}>
                 Next
               </button>
-              <button type="button" onClick={() => show(null)} autoFocus>
+              <button ref={closeRef} type="button" onClick={() => show(null)} autoFocus>
                 Close
               </button>
             </span>
           </div>
-          <div
-            className="viewer-stage"
-            onPointerDown={(event) => {
-              pressX.current = event.clientX;
-            }}
-            onPointerUp={(event) => {
-              if (pressX.current === null) return;
-              const travelled = event.clientX - pressX.current;
-              pressX.current = null;
-              if (Math.abs(travelled) > swipeDistance) step(travelled < 0 ? 1 : -1);
-            }}
-          >
-            <img
-              key={viewing.id}
-              src={viewing.large}
-              srcSet={viewing.srcSet}
-              sizes="(orientation: landscape) 70vh, 96vw"
-              width={viewing.width}
-              height={viewing.height}
-              alt={viewing.alt}
-              decoding="async"
-            />
+          <div key={viewing.id} className="viewer-scroll" data-related={others.length > 0}>
+            <div
+              className="viewer-stage"
+              onPointerDown={(event) => {
+                pressX.current = event.clientX;
+              }}
+              onPointerUp={(event) => {
+                if (pressX.current === null) return;
+                const travelled = event.clientX - pressX.current;
+                pressX.current = null;
+                if (Math.abs(travelled) > swipeDistance) step(travelled < 0 ? 1 : -1);
+              }}
+            >
+              <img
+                src={viewing.large}
+                srcSet={viewing.srcSet}
+                sizes="(orientation: landscape) 70vh, 96vw"
+                width={viewing.width}
+                height={viewing.height}
+                alt={viewing.alt}
+                decoding="async"
+              />
+            </div>
+            {others.length > 0 ? (
+              <section className="related">
+                <h2>More from {viewing.client}</h2>
+                <ul>
+                  {others.map(({ photo, index }) => (
+                    <li key={photo.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          show(index);
+                          closeRef.current?.focus();
+                        }}
+                      >
+                        <img src={photo.small} width={photo.width} height={photo.height} alt={photo.alt} decoding="async" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
           </div>
         </div>
       ) : null}
